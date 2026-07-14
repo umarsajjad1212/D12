@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Heritage - Luxury Product Suite</title>
+    
+    <script src="https://unpkg.com/meshoptimizer@0.21.0/meshopt_decoder.js"></script>
+    
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Playfair Display', 'Didot', 'Helvetica Neue', serif;
+            user-select: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            /* 3D Studio lighting effect background (Ultra-luxurious dark stage) */
+            background: radial-gradient(circle at 50% 40%, #1a1e22 0%, #080a0c 100%);
+            overflow: hidden;
+            color: #d4af37; /* Metallic Pure Gold Accent */
+        }
+
+        /* Subtle luxury shadow overlay under the shoe */
+        .studio-shadow {
+            position: absolute;
+            bottom: 15%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60%;
+            height: 40px;
+            background: radial-gradient(ellipse at center, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 70%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Ambient floating light particles */
+        .luxury-fog {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 80% 20%, rgba(212, 175, 55, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        model-viewer {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 2;
+            --poster-color: transparent;
+            image-rendering: -webkit-optimize-contrast;
+            image-rendering: crisp-edges;
+        }
+
+        /* Premium Glassmorphic Overlay Container */
+        .luxury-interface {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+            pointer-events: none;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .interactive { pointer-events: auto; }
+
+        /* Top Bar Branding */
+        .brand-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand-logo {
+            font-size: 24px;
+            font-weight: 300;
+            letter-spacing: 6px;
+            color: #ffffff;
+            text-transform: uppercase;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+            padding-bottom: 4px;
+        }
+
+        /* Glass Cards */
+        .glass-card {
+            background: rgba(13, 17, 20, 0.55);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-left: 1px solid rgba(212, 175, 55, 0.25);
+            border-top: 1px solid rgba(212, 175, 55, 0.25);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+            transition: all 0.5s ease;
+        }
+
+        .product-info-box {
+            width: 350px;
+            margin-top: 40px;
+        }
+
+        .product-meta {
+            font-size: 11px;
+            letter-spacing: 4px;
+            color: #d4af37;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .product-title {
+            font-size: 28px;
+            font-weight: 400;
+            color: #ffffff;
+            letter-spacing: 2px;
+            line-height: 1.2;
+            margin-bottom: 15px;
+        }
+
+        .product-price {
+            font-size: 22px;
+            color: #d4af37;
+            font-weight: 300;
+            letter-spacing: 1px;
+            margin-bottom: 25px;
+        }
+
+        /* Luxurious Minimal Switcher (Instead of old buttons) */
+        .suite-selector {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .suite-btn {
+            background: transparent;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            color: rgba(255, 255, 255, 0.6);
+            padding: 10px 20px;
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.4s ease;
+        }
+
+        .suite-btn:hover, .suite-btn.active {
+            border-color: #d4af37;
+            color: #080a0c;
+            background: #d4af37;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+        }
+
+        /* Custom AR Button (Balenciaga Style) */
+        .luxury-ar-btn {
+            background: #ffffff;
+            color: #080a0c;
+            border: none;
+            padding: 15px 35px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 4px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.25);
+            transition: all 0.3s ease;
+        }
+
+        .luxury-ar-btn:hover {
+            background: #d4af37;
+            color: #ffffff;
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(212, 175, 55, 0.2);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .luxury-interface { padding: 20px; }
+            .product-info-box { width: 100%; margin-top: 20px; }
+            .luxury-ar-btn { width: 100%; text-align: center; }
+            model-viewer { height: 60%; top: 20%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="luxury-fog"></div>
+    <div class="studio-shadow"></div>
+
+    <model-viewer 
+        id="luxuryViewer"
+        src="Shoe.glb" 
+        alt="Luxury Product Showcase" 
+        ar 
+        ar-modes="webxr scene-viewer quick-look" 
+        camera-controls 
+        auto-rotate 
+        interaction-prompt="none"
+        shadow-intensity="1"
+        shadow-softness="0.3"
+        environment-image="neutral"
+        exposure="1.2"
+        minimum-render-scale="1"
+        interpolation-decay="0">
+        <button slot="ar-button" id="hiddenArBtn" style="display:none;"></button>
+    </model-viewer>
+
+    <div class="luxury-interface">
+        
+        <div class="brand-header">
+            <div class="brand-logo">THE HERITAGE</div>
+            <button class="luxury-ar-btn interactive" onclick="triggerAR()">EXPERIENCE AR</button>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 20px;">
+            
+            <div class="glass-card product-info-box interactive">
+                <div class="product-meta" id="prodMeta">Handcrafted Luxury</div>
+                <div class="product-title" id="prodTitle">CLASSIC BROGUE</div>
+                <div class="product-price" id="prodPrice">Rs. 44,999</div>
+                
+                <div class="suite-selector">
+                    <button class="suite-btn active" onclick="switchModel('shoe', this)">Shoe</button>
+                    <button class="suite-btn" onclick="switchModel('sandals', this)">Sandals</button>
+                    <button class="suite-btn" onclick="switchModel('sneakers', this)">Sneakers</button>
+                </div>
+            </div>
+
+            <div style="text-align: right; margin-bottom: 10px;" class="interactive">
+                <div style="font-size: 11px; letter-spacing: 3px; color: rgba(255,255,255,0.4); text-transform: uppercase;">DESIGN FOR TOMORROW</div>
+                <div style="font-size: 16px; color: #ffffff; font-weight: 300; margin-top: 5px; letter-spacing: 1px;">Pure Elegance In Every Step</div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Active Meshopt Decoder
+        if (typeof MeshoptDecoder !== 'undefined') {
+            window.MeshoptDecoder = MeshoptDecoder;
+        }
+
+        const viewer = document.getElementById('luxuryViewer');
+
+        // Product Catalog Data
+        const catalog = {
+            shoe: {
+                src: "Shoe.glb",
+                title: "CLASSIC BROGUE",
+                price: "Rs. 44,999",
+                meta: "Premium Tan Leather"
+            },
+            sandals: {
+                src: "Sandles.glb", // Pointing to your Sandles file
+                title: "LUXURY SANDALS",
+                price: "Rs. 24,999",
+                meta: "Emerald Green Edition"
+            },
+            sneakers: {
+                src: "Sneakers.glb", // Fallback to Shoe or Sneakers if available
+                title: "URBAN SNEAKER",
+                price: "Rs. 34,999",
+                meta: "Metropolitan Culture"
+            }
+        };
+
+        // Smooth Model Switching Function
+        function switchModel(productKey, button) {
+            // Remove active states
+            document.querySelectorAll('.suite-btn').forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
+
+            // Fade animation logic for smooth transition
+            viewer.style.opacity = '0';
+            setTimeout(() => {
+                const product = catalog[productKey];
+                viewer.src = product.src;
+                
+                // Update Text info
+                document.getElementById('prodTitle').innerText = product.title;
+                document.getElementById('prodPrice').innerText = product.price;
+                document.getElementById('prodMeta').innerText = product.meta;
+                
+                viewer.style.opacity = '1';
+            }, 300);
+        }
+
+        function triggerAR() {
+            const nativeBtn = document.getElementById('hiddenArBtn');
+            if (nativeBtn) {
+                nativeBtn.click();
+            } else {
+                alert("AR mode loading error. Please check device compatibility.");
+            }
+        }
+    </script>
+</body>
+</html>
